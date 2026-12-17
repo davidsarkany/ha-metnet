@@ -39,10 +39,11 @@ enforces this with one shared rate limiter for all configured settlements:
 
 ## Installation
 
-### HACS (custom repository)
+### Marketplace / HACS (custom repository)
 
-1. HACS → ⋮ → *Custom repositories* → add `https://github.com/enolikingdev/ha-metnet`, type *Integration*.
-2. Install **MetNet.hu**, then restart Home Assistant.
+Home Assistant 2026.11+: *Settings → Marketplace* → add custom repository
+`https://github.com/enolikingdev/ha-metnet` (type *Integration*), install **MetNet.hu**,
+then restart Home Assistant. On older versions do the same in HACS → ⋮ → *Custom repositories*.
 
 ### Manual
 
