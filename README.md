@@ -55,6 +55,26 @@ Copy `custom_components/metnet` into your `config/custom_components/` folder and
 (for example `Ráckeresztúr`). Leave it empty to use your Home Assistant location. The
 last step shows the nearest station and its current reading before you add it.
 
+## Dashboard card
+
+The integration ships a dashboard card and loads it on every dashboard by itself;
+no resource needs to be added. Edit a dashboard → *Add card* → *By card* → search
+for **MetNet**, or pick any MetNet entity under *By entity* and scroll to *Community*.
+
+![MetNet card](docs/card.png)
+
+```yaml
+type: custom:metnet-card
+device_id: <optional: a MetNet device; the first one is used if omitted>
+name: <optional title; defaults to the settlement>
+```
+
+The card shows the settlement, the nearest station and its distance, the
+temperature, humidity, wind and pressure (values the station does not measure
+are left out) and the time of the measurement, with a warning when it is more
+than 30 minutes old. Tap a value for its history. The *Forrás: MetNet.hu* link
+is always shown, as MetNet's terms require.
+
 ## Notes
 
 `custom_components/metnet/api.py` has no Home Assistant dependency (only `aiohttp`).
