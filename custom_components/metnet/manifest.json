@@ -1,0 +1,12 @@
+{
+  "domain": "metnet",
+  "name": "MetNet online stations",
+  "codeowners": ["@enolikingdev"],
+  "config_flow": true,
+  "documentation": "https://github.com/enolikingdev/ha-metnet",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/enolikingdev/ha-metnet/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

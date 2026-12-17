@@ -1,0 +1,73 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MetNet állomások hozzáadása",
+        "description": "Válassz egyet vagy többet a(z) {count} metnet.hu online állomás közül. Beírhatod az állomás azonosítóját vagy a metnet.hu-s linkjét is.",
+        "data": {
+          "stations": "Állomások"
+        },
+        "data_description": {
+          "stations": "Minden állomás külön eszköz lesz."
+        }
+      }
+    },
+    "error": {
+      "invalid_station": "Ez az állomás nem található a metnet.hu-n.",
+      "no_new_station": "A kiválasztott állomások már mind hozzá vannak adva.",
+      "cannot_connect": "A metnet.hu nem érhető el."
+    },
+    "abort": {
+      "already_configured": "Ez az állomás már hozzá van adva.",
+      "cannot_connect": "A metnet.hu nem érhető el.",
+      "unknown": "Váratlan válasz a metnet.hu-tól."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Állomás beállításai",
+        "data": {
+          "scan_interval": "Frissítési időköz (perc)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": {
+        "name": "Hőmérséklet"
+      },
+      "humidity": {
+        "name": "Páratartalom"
+      },
+      "dew_point": {
+        "name": "Harmatpont"
+      },
+      "apparent_temperature": {
+        "name": "Hőérzet"
+      },
+      "pressure": {
+        "name": "Légnyomás"
+      },
+      "wind_speed": {
+        "name": "Szélsebesség"
+      },
+      "wind_gust": {
+        "name": "Széllökés"
+      },
+      "wind_bearing": {
+        "name": "Szélirány"
+      },
+      "precipitation_1h": {
+        "name": "Csapadék (1 óra)"
+      },
+      "precipitation_24h": {
+        "name": "Csapadék (24 óra)"
+      },
+      "last_update": {
+        "name": "Utolsó frissítés"
+      }
+    }
+  }
+}

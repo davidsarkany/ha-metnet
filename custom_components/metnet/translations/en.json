@@ -1,0 +1,73 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add MetNet stations",
+        "description": "Pick one or more of the {count} metnet.hu online stations. You can also paste a station ID or its metnet.hu URL.",
+        "data": {
+          "stations": "Stations"
+        },
+        "data_description": {
+          "stations": "Every station becomes its own device."
+        }
+      }
+    },
+    "error": {
+      "invalid_station": "Station not found on metnet.hu.",
+      "no_new_station": "All selected stations are already added.",
+      "cannot_connect": "Could not reach metnet.hu."
+    },
+    "abort": {
+      "already_configured": "This station is already added.",
+      "cannot_connect": "Could not reach metnet.hu.",
+      "unknown": "Unexpected response from metnet.hu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Station options",
+        "data": {
+          "scan_interval": "Update interval (minutes)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": {
+        "name": "Temperature"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "dew_point": {
+        "name": "Dew point"
+      },
+      "apparent_temperature": {
+        "name": "Apparent temperature"
+      },
+      "pressure": {
+        "name": "Pressure"
+      },
+      "wind_speed": {
+        "name": "Wind speed"
+      },
+      "wind_gust": {
+        "name": "Wind gust"
+      },
+      "wind_bearing": {
+        "name": "Wind bearing"
+      },
+      "precipitation_1h": {
+        "name": "Precipitation (1 h)"
+      },
+      "precipitation_24h": {
+        "name": "Precipitation (24 h)"
+      },
+      "last_update": {
+        "name": "Last update"
+      }
+    }
+  }
+}
