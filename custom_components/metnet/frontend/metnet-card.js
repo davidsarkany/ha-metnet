@@ -442,7 +442,14 @@ const STYLE = `
 
 if (!customElements.get("metnet-card")) {
   customElements.define("metnet-card", MetnetCard);
-  const lang = (document.documentElement.lang || navigator.language || "hu").startsWith("hu") ? "hu" : "en";
+  let stored = null;
+  try {
+    stored = JSON.parse(localStorage.getItem("selectedLanguage"));
+  } catch (_e) {
+    stored = null;
+  }
+  const pageLang = stored || document.documentElement.lang || navigator.language || "hu";
+  const lang = pageLang.startsWith("hu") ? "hu" : "en";
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "metnet-card",
