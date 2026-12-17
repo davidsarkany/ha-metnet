@@ -25,6 +25,9 @@ ATTRIBUTION_URL = "https://www.metnet.hu/"
 USER_AGENT = "HomeAssistant-metnet (+https://github.com/enolikingdev/ha-metnet)"
 TIMEOUT = aiohttp.ClientTimeout(total=30)
 
+# The settlement search returns at most this many matches.
+MAX_SEARCH_RESULTS = 8
+
 # MetNet: "please do not query more than once per minute".
 MIN_REQUEST_SPACING = 60.0
 

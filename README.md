@@ -52,7 +52,7 @@ Copy `custom_components/metnet` into your `config/custom_components/` folder and
 ## Configuration
 
 *Settings → Devices & services → Add integration → MetNet.hu*, then type a settlement
-(for example `Ercsi`). Leave it empty to use your Home Assistant location. The
+(for example `Ráckeresztúr`). Leave it empty to use your Home Assistant location. The
 last step shows the nearest station and its current reading before you add it.
 
 ## Notes

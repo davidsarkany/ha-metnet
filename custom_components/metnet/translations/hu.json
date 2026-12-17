@@ -8,14 +8,16 @@
           "query": "Település"
         },
         "data_description": {
-          "query": "Például: Ercsi"
+          "query": "Például: Ráckeresztúr. Legfeljebb {max_results} találatot mutat. Budapestnél a kerületet is írd be, például: Budapest XI."
         }
       },
       "pick": {
         "title": "Válassz települést",
         "data": {
-          "place": "Település"
-        }
+          "place": "Település",
+          "query": "Új keresés"
+        },
+        "description": "Legfeljebb {max_results} találat jelenik meg. Ha nincs köztük a keresett település, írj be lent pontosabb nevet (például `Budapest XI.`), és küldd be."
       },
       "confirm": {
         "title": "Legközelebbi állomás",
@@ -24,7 +26,8 @@
     },
     "error": {
       "no_place": "Nincs ilyen nevű magyarországi település.",
-      "cannot_connect": "A metnet.hu nem érhető el."
+      "cannot_connect": "A metnet.hu nem érhető el.",
+      "pick_or_search": "Válassz települést, vagy írj be új keresést."
     },
     "abort": {
       "already_configured": "Ez a település már hozzá van adva.",

@@ -22,7 +22,7 @@ from homeassistant.helpers.selector import (
     TextSelector,
 )
 
-from .api import ATTRIBUTION_URL, MetnetClient, MetnetConnectionError, MetnetError, Place
+from .api import ATTRIBUTION_URL, MAX_SEARCH_RESULTS, MetnetClient, MetnetConnectionError, MetnetError, Place
 from .const import (
     CONF_PLACE,
     CONF_REGION,
@@ -100,26 +100,39 @@ class MetnetConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Schema({vol.Optional(CONF_QUERY): TextSelector()}), user_input
             ),
             errors=errors,
-            description_placeholders={"source_url": ATTRIBUTION_URL},
+            description_placeholders={
+                "source_url": ATTRIBUTION_URL,
+                "max_results": str(MAX_SEARCH_RESULTS),
+            },
         )
 
     async def async_step_pick(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Several settlements matched: pick one."""
+        """Several settlements matched: pick one, or search again."""
+        errors: dict[str, str] = {}
         if user_input is not None:
+            query = (user_input.get(CONF_QUERY) or "").strip()
+            if query:
+                # A new search from the same form (the list is capped by the API).
+                return await self.async_step_user({CONF_QUERY: query})
             by_id = {_unique_id(p): p for p in self._places}
-            self._place = by_id[user_input[CONF_PLACE]]
-            return await self.async_step_confirm()
+            if (choice := user_input.get(CONF_PLACE)) in by_id:
+                self._place = by_id[choice]
+                return await self.async_step_confirm()
+            errors["base"] = "pick_or_search"
 
         options = [SelectOptionDict(value=_unique_id(p), label=p.label) for p in self._places]
         return self.async_show_form(
             step_id="pick",
+            description_placeholders={"max_results": str(MAX_SEARCH_RESULTS)},
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_PLACE): SelectSelector(
+                    vol.Optional(CONF_PLACE): SelectSelector(
                         SelectSelectorConfig(options=options, mode=SelectSelectorMode.LIST)
-                    )
+                    ),
+                    vol.Optional(CONF_QUERY): TextSelector(),
                 }
             ),
+            errors=errors,
         )
 
     async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

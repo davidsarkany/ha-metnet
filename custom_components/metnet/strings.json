@@ -8,14 +8,16 @@
           "query": "Settlement"
         },
         "data_description": {
-          "query": "For example: Ercsi"
+          "query": "For example: Ráckeresztúr. Up to {max_results} matches are listed. For Budapest type the district too, for example: Budapest XI."
         }
       },
       "pick": {
         "title": "Choose a settlement",
         "data": {
-          "place": "Settlement"
-        }
+          "place": "Settlement",
+          "query": "New search"
+        },
+        "description": "Up to {max_results} matches are shown. If yours is missing, type a more specific name below (for example `Budapest XI.`) and submit."
       },
       "confirm": {
         "title": "Nearest station",
@@ -24,7 +26,8 @@
     },
     "error": {
       "no_place": "No Hungarian settlement found with this name.",
-      "cannot_connect": "Could not reach metnet.hu."
+      "cannot_connect": "Could not reach metnet.hu.",
+      "pick_or_search": "Pick a settlement or type a new search."
     },
     "abort": {
       "already_configured": "This settlement is already added.",
