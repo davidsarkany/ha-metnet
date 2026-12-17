@@ -1,4 +1,4 @@
-"""The metnet.hu online stations integration."""
+"""The MetNet.hu integration."""
 
 from __future__ import annotations
 
@@ -11,10 +11,15 @@ PLATFORMS = [Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: MetnetConfigEntry) -> bool:
-    """Set up one station from a config entry."""
+    """Set up one place from a config entry."""
     coordinator = MetnetCoordinator(hass, entry)
-    await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    # Do not block setup on the first fetch: the shared rate limiter may hold
+    # it back for up to a minute per configured place. Entities stay
+    # unavailable until the first answer arrives.
+    entry.async_create_background_task(
+        hass, coordinator.async_refresh(), f"metnet first refresh {entry.title}"
+    )
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

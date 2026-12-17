@@ -1,26 +1,48 @@
-# MetNet online stations for Home Assistant
+# MetNet.hu for Home Assistant
 
-Custom integration that brings the current measurements of
-[metnet.hu online weather stations](https://www.metnet.hu/online-allomasok)
-into Home Assistant. Pick any number of stations; each one becomes a device
-with these sensors (a value stays *unknown* when the station does not measure it):
+Custom integration that brings current weather station measurements from
+[MetNet.hu](https://www.metnet.hu/) into Home Assistant, using MetNet's
+**official, free widget API** ([elvihető tartalmak](https://www.metnet.hu/elviheto-tartalmak)).
+
+**Forrás / Source: [MetNet.hu](https://www.metnet.hu/)**. Every sensor carries this
+attribution. The data is provided by MetNet's volunteer observers and station owners.
+
+## What you get
+
+Choose a Hungarian settlement; the integration follows the **automatic station
+nearest to it** (as MetNet's API reports it). Each settlement becomes a device with:
 
 | Sensor | Unit |
 | --- | --- |
-| Temperature, dew point, apparent temperature | °C |
+| Temperature | °C |
 | Humidity | % |
-| Pressure | hPa |
-| Wind speed, wind gust | km/h |
-| Wind bearing | ° |
-| Precipitation (1 h, 24 h) | mm |
-| Last update | timestamp |
+| Wind speed | km/h |
+| Pressure | hPa (unknown if the station has no barometer) |
+| Measured at | timestamp |
+| Station | name of the nearest station (attributes: distance, station page) |
+| Station distance | km (disabled by default) |
+
+Add the integration again to follow more settlements.
+
+> The API cannot target a station directly, only a settlement. Stations that are
+> not the nearest one to any settlement cannot be selected.
+
+## Fair use
+
+MetNet asks API users to query **at most once per minute**. The integration
+enforces this with one shared rate limiter for all configured settlements:
+
+* default update interval: 2 minutes per settlement (configurable, 2–120 min);
+* requests are always at least 60 s apart, so with more than two settlements
+  each one is simply updated a bit less often;
+* the API itself caches answers for 5 minutes, so polling faster would not help.
 
 ## Installation
 
 ### HACS (custom repository)
 
 1. HACS → ⋮ → *Custom repositories* → add `https://github.com/enolikingdev/ha-metnet`, type *Integration*.
-2. Install **MetNet online stations**, then restart Home Assistant.
+2. Install **MetNet.hu**, then restart Home Assistant.
 
 ### Manual
 
@@ -28,22 +50,12 @@ Copy `custom_components/metnet` into your `config/custom_components/` folder and
 
 ## Configuration
 
-*Settings → Devices & services → Add integration → MetNet online stations.*
-Choose stations from the list (search by name), or type a station ID / paste its
-metnet.hu URL, for example `https://www.metnet.hu/online-allomasok/allomas/487-m6-autopalya-34-km`.
-Add the integration again any time to add more stations.
+*Settings → Devices & services → Add integration → MetNet.hu*, then type a settlement
+(for example `Ercsi`). Leave it empty to use your Home Assistant location. The
+last step shows the nearest station and its current reading before you add it.
 
-Each station is polled every 10 minutes by default; change it in the station's
-*Configure* dialog (5–120 minutes).
+## Notes
 
-## How it works
+`custom_components/metnet/api.py` has no Home Assistant dependency (only `aiohttp`).
 
-metnet.hu has no public API, so the integration reads the public station page
-(one request per station per interval) and parses the *current conditions* card.
-If metnet.hu changes its page layout, the sensors become unavailable until the
-parser is updated: please open an issue.
-
-`custom_components/metnet/api.py` has no Home Assistant dependency (only `aiohttp`),
-so it can be reused by other tools.
-
-Data © metnet.hu and the station owners. This project is not affiliated with MetNet.
+This project is not affiliated with MetNet Hungary Kft.

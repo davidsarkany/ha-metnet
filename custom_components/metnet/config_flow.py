@@ -1,14 +1,14 @@
-"""Config flow for metnet.hu: one config entry per station."""
+"""Config flow for MetNet.hu: one config entry per settlement."""
 
 from __future__ import annotations
 
 import logging
-import re
 from typing import Any
 
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
@@ -19,142 +19,155 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
 )
 
-from .api import MetnetClient, MetnetConnectionError, MetnetError, Station
+from .api import MetnetClient, MetnetConnectionError, MetnetError, Place
 from .const import (
+    CONF_PLACE,
+    CONF_REGION,
     CONF_SCAN_INTERVAL,
-    CONF_STATION_ID,
-    CONF_STATION_NAME,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     MAX_SCAN_INTERVAL_MINUTES,
     MIN_SCAN_INTERVAL_MINUTES,
 )
+from .coordinator import get_limiter
 
 _LOGGER = logging.getLogger(__name__)
 
-CONF_STATIONS = "stations"
+CONF_QUERY = "query"
 
 
-def _station_id_from_input(value: str) -> int | None:
-    """Accept '487', '487-m6-...' or a full metnet.hu station URL."""
-    if m := re.search(r"(?:allomas/)?(\d+)(?:-[^/?#]*)?/?(?:[?#].*)?$", value.strip()):
-        return int(m.group(1))
-    return None
+def _unique_id(place: Place) -> str:
+    return f"{place.name}|{place.region or ''}"
 
 
 class MetnetConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Pick one or more stations; each becomes its own config entry."""
+    """Search a settlement, pick it, confirm its nearest station."""
 
     VERSION = 1
 
     def __init__(self) -> None:
-        self._stations: dict[int, Station] = {}
+        self._places: list[Place] = []
+        self._place: Place | None = None
+        self._client: MetnetClient | None = None
 
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         return MetnetOptionsFlow()
 
-    async def _load_stations(self) -> None:
-        client = MetnetClient(async_get_clientsession(self.hass))
-        self._stations = {s.id: s for s in await client.async_get_stations()}
+    @property
+    def client(self) -> MetnetClient:
+        if self._client is None:
+            # Setup is interactive and rare: send at once, but let the shared
+            # limiter know so the next poll keeps its distance.
+            self._client = MetnetClient(async_get_clientsession(self.hass))
+        get_limiter(self.hass).note_request()
+        return self._client
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask for a settlement name; empty means the Home Assistant location."""
         errors: dict[str, str] = {}
-
-        if not self._stations:
-            try:
-                await self._load_stations()
-            except MetnetConnectionError:
-                return self.async_abort(reason="cannot_connect")
-            except MetnetError:
-                _LOGGER.exception("Could not parse the metnet.hu station list")
-                return self.async_abort(reason="unknown")
-
-        configured = {
-            entry.data[CONF_STATION_ID] for entry in self._async_current_entries(include_ignore=False)
-        }
-
         if user_input is not None:
-            selected: list[int] = []
-            for raw in user_input.get(CONF_STATIONS, []):
-                sid = _station_id_from_input(str(raw))
-                if sid is None:
-                    errors[CONF_STATIONS] = "invalid_station"
-                    break
-                if sid not in configured:
-                    selected.append(sid)
-            if not errors and not selected:
-                errors[CONF_STATIONS] = "no_new_station"
-
-            if not errors:
-                client = MetnetClient(async_get_clientsession(self.hass))
-                checked: list[tuple[int, str]] = []
-                for sid in selected:
-                    try:
-                        obs = await client.async_get_observation(sid)
-                    except MetnetConnectionError:
-                        errors["base"] = "cannot_connect"
-                        break
-                    except MetnetError:
-                        errors[CONF_STATIONS] = "invalid_station"
-                        break
-                    name = obs.name or (self._stations[sid].name if sid in self._stations else str(sid))
-                    checked.append((sid, name))
-
-            if not errors:
-                # Extra stations are created through the import step, so that
-                # every station is its own entry (own device, own options).
-                for sid, name in checked[1:]:
-                    self.hass.async_create_task(
-                        self.hass.config_entries.flow.async_init(
-                            DOMAIN,
-                            context={"source": "import"},
-                            data={CONF_STATION_ID: sid, CONF_STATION_NAME: name},
-                        )
+            query = (user_input.get(CONF_QUERY) or "").strip()
+            try:
+                if query:
+                    places = await self.client.async_search_places(query)
+                else:
+                    places = await self.client.async_nearest_places(
+                        self.hass.config.latitude, self.hass.config.longitude
                     )
-                sid, name = checked[0]
-                await self.async_set_unique_id(str(sid))
-                self._abort_if_unique_id_configured()
-                return self.async_create_entry(
-                    title=name, data={CONF_STATION_ID: sid, CONF_STATION_NAME: name}
-                )
+            except MetnetConnectionError:
+                errors["base"] = "cannot_connect"
+            except MetnetError:
+                errors[CONF_QUERY] = "no_place"
+            else:
+                exact = [p for p in places if p.name.casefold() == query.casefold()]
+                self._places = exact if len(exact) == 1 else places
+                if not self._places:
+                    errors[CONF_QUERY] = "no_place"
+                elif len(self._places) == 1:
+                    self._place = self._places[0]
+                    return await self.async_step_confirm()
+                else:
+                    return await self.async_step_pick()
 
-        options = [
-            SelectOptionDict(value=str(s.id), label=f"{s.name} ({s.id})")
-            for s in self._stations.values()
-            if s.id not in configured
-        ]
-        schema = vol.Schema(
-            {
-                vol.Required(CONF_STATIONS): SelectSelector(
-                    SelectSelectorConfig(
-                        options=options,
-                        multiple=True,
-                        custom_value=True,
-                        mode=SelectSelectorMode.DROPDOWN,
-                    )
-                )
-            }
-        )
         return self.async_show_form(
             step_id="user",
-            data_schema=self.add_suggested_values_to_schema(schema, user_input),
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Optional(CONF_QUERY): TextSelector()}), user_input
+            ),
             errors=errors,
-            description_placeholders={"count": str(len(self._stations))},
         )
 
-    async def async_step_import(self, import_data: dict[str, Any]) -> ConfigFlowResult:
-        """Create an entry for an extra station picked in the user step."""
-        await self.async_set_unique_id(str(import_data[CONF_STATION_ID]))
+    async def async_step_pick(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Several settlements matched: pick one."""
+        if user_input is not None:
+            by_id = {_unique_id(p): p for p in self._places}
+            self._place = by_id[user_input[CONF_PLACE]]
+            return await self.async_step_confirm()
+
+        options = [SelectOptionDict(value=_unique_id(p), label=p.label) for p in self._places]
+        return self.async_show_form(
+            step_id="pick",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_PLACE): SelectSelector(
+                        SelectSelectorConfig(options=options, mode=SelectSelectorMode.LIST)
+                    )
+                }
+            ),
+        )
+
+    async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Show the nearest station and its current reading, then create the entry."""
+        assert self._place is not None
+        place = self._place
+        await self.async_set_unique_id(_unique_id(place))
         self._abort_if_unique_id_configured()
-        return self.async_create_entry(title=import_data[CONF_STATION_NAME], data=import_data)
+
+        if user_input is not None:
+            return self.async_create_entry(
+                title=place.name,
+                data={
+                    CONF_PLACE: place.name,
+                    CONF_REGION: place.region,
+                    CONF_LATITUDE: place.latitude,
+                    CONF_LONGITUDE: place.longitude,
+                },
+            )
+
+        try:
+            current = await self.client.async_get_current(place.latitude, place.longitude)
+        except MetnetConnectionError:
+            return self.async_abort(reason="cannot_connect")
+        except MetnetError:
+            _LOGGER.exception("Unexpected answer from the MetNet API")
+            return self.async_abort(reason="unknown")
+
+        st = current.station
+        if st is None:
+            return self.async_abort(reason="no_station")
+
+        def fmt(value: float | None, unit: str) -> str:
+            return "–" if value is None else f"{value:g} {unit}"
+
+        return self.async_show_form(
+            step_id="confirm",
+            description_placeholders={
+                "place": place.label,
+                "station": st.name or "?",
+                "distance": fmt(st.distance, "km"),
+                "temperature": fmt(st.temperature, "°C"),
+                "humidity": fmt(st.humidity, "%"),
+            },
+        )
 
 
 class MetnetOptionsFlow(OptionsFlow):
-    """Polling interval per station."""
+    """Polling interval per place."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:

@@ -2,31 +2,42 @@
   "config": {
     "step": {
       "user": {
-        "title": "MetNet állomások hozzáadása",
-        "description": "Válassz egyet vagy többet a(z) {count} metnet.hu online állomás közül. Beírhatod az állomás azonosítóját vagy a metnet.hu-s linkjét is.",
+        "title": "MetNet.hu",
+        "description": "Az adatok a MetNet.hu hivatalos API-jából jönnek. Írj be egy magyarországi települést: a hozzá legközelebbi automata állomás mérését kapod. Ha üresen hagyod, a Home Assistant helyét használja.\n\nForrás: [MetNet.hu](https://www.metnet.hu/)",
         "data": {
-          "stations": "Állomások"
+          "query": "Település"
         },
         "data_description": {
-          "stations": "Minden állomás külön eszköz lesz."
+          "query": "Például: Ercsi"
         }
+      },
+      "pick": {
+        "title": "Válassz települést",
+        "data": {
+          "place": "Település"
+        }
+      },
+      "confirm": {
+        "title": "Legközelebbi állomás",
+        "description": "**{place}**: a legközelebbi állomás **{station}** ({distance}).\nMost: {temperature}, {humidity}.\n\nForrás: [MetNet.hu](https://www.metnet.hu/)"
       }
     },
     "error": {
-      "invalid_station": "Ez az állomás nem található a metnet.hu-n.",
-      "no_new_station": "A kiválasztott állomások már mind hozzá vannak adva.",
+      "no_place": "Nincs ilyen nevű magyarországi település.",
       "cannot_connect": "A metnet.hu nem érhető el."
     },
     "abort": {
-      "already_configured": "Ez az állomás már hozzá van adva.",
+      "already_configured": "Ez a település már hozzá van adva.",
       "cannot_connect": "A metnet.hu nem érhető el.",
-      "unknown": "Váratlan válasz a metnet.hu-tól."
+      "unknown": "Váratlan válasz a MetNet.hu-tól.",
+      "no_station": "Ehhez a településhez nincs automata állomás a MetNeten."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Állomás beállításai",
+        "title": "Beállítások",
+        "description": "A MetNet percenként legfeljebb egy lekérdezést enged. Ezen az összes település osztozik, így több település esetén a frissítés kicsit később jöhet.",
         "data": {
           "scan_interval": "Frissítési időköz (perc)"
         }
@@ -41,32 +52,20 @@
       "humidity": {
         "name": "Páratartalom"
       },
-      "dew_point": {
-        "name": "Harmatpont"
-      },
-      "apparent_temperature": {
-        "name": "Hőérzet"
+      "wind_speed": {
+        "name": "Szélsebesség"
       },
       "pressure": {
         "name": "Légnyomás"
       },
-      "wind_speed": {
-        "name": "Szélsebesség"
-      },
-      "wind_gust": {
-        "name": "Széllökés"
-      },
-      "wind_bearing": {
-        "name": "Szélirány"
-      },
-      "precipitation_1h": {
-        "name": "Csapadék (1 óra)"
-      },
-      "precipitation_24h": {
-        "name": "Csapadék (24 óra)"
-      },
       "last_update": {
-        "name": "Utolsó frissítés"
+        "name": "Mérés ideje"
+      },
+      "station": {
+        "name": "Állomás"
+      },
+      "station_distance": {
+        "name": "Állomás távolsága"
       }
     }
   }

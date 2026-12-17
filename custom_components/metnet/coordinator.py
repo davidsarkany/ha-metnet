@@ -1,4 +1,4 @@
-"""Data update coordinator for one metnet.hu station."""
+"""Data update coordinator for one place (nearest MetNet station)."""
 
 from __future__ import annotations
 
@@ -6,20 +6,21 @@ import logging
 from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import MetnetClient, MetnetError, Observation
-from .const import CONF_SCAN_INTERVAL, CONF_STATION_ID, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .api import Current, MetnetClient, MetnetError, RateLimiter
+from .const import CONF_PLACE, CONF_SCAN_INTERVAL, DATA_LIMITER, DEFAULT_SCAN_INTERVAL, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
 type MetnetConfigEntry = ConfigEntry[MetnetCoordinator]
 
 
-class MetnetCoordinator(DataUpdateCoordinator[Observation]):
-    """Polls one station page."""
+class MetnetCoordinator(DataUpdateCoordinator[Current]):
+    """Polls the /most endpoint for one place."""
 
     config_entry: MetnetConfigEntry
 
@@ -30,14 +31,23 @@ class MetnetCoordinator(DataUpdateCoordinator[Observation]):
             hass,
             _LOGGER,
             config_entry=entry,
-            name=f"{DOMAIN}_{entry.data[CONF_STATION_ID]}",
+            name=f"{DOMAIN}_{entry.data[CONF_PLACE]}",
             update_interval=interval,
         )
-        self.station_id: int = entry.data[CONF_STATION_ID]
-        self.client = MetnetClient(async_get_clientsession(hass))
+        self.latitude: float = entry.data[CONF_LATITUDE]
+        self.longitude: float = entry.data[CONF_LONGITUDE]
+        self.client = MetnetClient(async_get_clientsession(hass), get_limiter(hass))
 
-    async def _async_update_data(self) -> Observation:
+    async def _async_update_data(self) -> Current:
         try:
-            return await self.client.async_get_observation(self.station_id)
+            return await self.client.async_get_current(self.latitude, self.longitude)
         except MetnetError as err:
             raise UpdateFailed(str(err)) from err
+
+
+def get_limiter(hass: HomeAssistant) -> RateLimiter:
+    """One rate limiter for every configured place."""
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    if DATA_LIMITER not in domain_data:
+        domain_data[DATA_LIMITER] = RateLimiter()
+    return domain_data[DATA_LIMITER]

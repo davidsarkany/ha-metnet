@@ -2,31 +2,42 @@
   "config": {
     "step": {
       "user": {
-        "title": "Add MetNet stations",
-        "description": "Pick one or more of the {count} metnet.hu online stations. You can also paste a station ID or its metnet.hu URL.",
+        "title": "MetNet.hu",
+        "description": "Data comes from the official MetNet.hu API. Type a Hungarian settlement; you get the measurements of the automatic station nearest to it. Leave it empty to use your Home Assistant location.\n\nSource: [MetNet.hu](https://www.metnet.hu/)",
         "data": {
-          "stations": "Stations"
+          "query": "Settlement"
         },
         "data_description": {
-          "stations": "Every station becomes its own device."
+          "query": "For example: Ercsi"
         }
+      },
+      "pick": {
+        "title": "Choose a settlement",
+        "data": {
+          "place": "Settlement"
+        }
+      },
+      "confirm": {
+        "title": "Nearest station",
+        "description": "**{place}**: nearest station is **{station}** ({distance} away).\nNow: {temperature}, {humidity}.\n\nSource: [MetNet.hu](https://www.metnet.hu/)"
       }
     },
     "error": {
-      "invalid_station": "Station not found on metnet.hu.",
-      "no_new_station": "All selected stations are already added.",
+      "no_place": "No Hungarian settlement found with this name.",
       "cannot_connect": "Could not reach metnet.hu."
     },
     "abort": {
-      "already_configured": "This station is already added.",
+      "already_configured": "This settlement is already added.",
       "cannot_connect": "Could not reach metnet.hu.",
-      "unknown": "Unexpected response from metnet.hu."
+      "unknown": "Unexpected response from MetNet.hu.",
+      "no_station": "MetNet has no automatic station for this settlement."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Station options",
+        "title": "Options",
+        "description": "MetNet allows at most one query per minute. All settlements share this limit, so with several settlements updates may come a little later.",
         "data": {
           "scan_interval": "Update interval (minutes)"
         }
@@ -41,32 +52,20 @@
       "humidity": {
         "name": "Humidity"
       },
-      "dew_point": {
-        "name": "Dew point"
-      },
-      "apparent_temperature": {
-        "name": "Apparent temperature"
+      "wind_speed": {
+        "name": "Wind speed"
       },
       "pressure": {
         "name": "Pressure"
       },
-      "wind_speed": {
-        "name": "Wind speed"
-      },
-      "wind_gust": {
-        "name": "Wind gust"
-      },
-      "wind_bearing": {
-        "name": "Wind bearing"
-      },
-      "precipitation_1h": {
-        "name": "Precipitation (1 h)"
-      },
-      "precipitation_24h": {
-        "name": "Precipitation (24 h)"
-      },
       "last_update": {
-        "name": "Last update"
+        "name": "Measured at"
+      },
+      "station": {
+        "name": "Station"
+      },
+      "station_distance": {
+        "name": "Station distance"
       }
     }
   }
