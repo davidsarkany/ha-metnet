@@ -456,6 +456,12 @@ if (!customElements.get("metnet-card")) {
     name: STRINGS[lang].card_name,
     description: STRINGS[lang].card_desc,
     preview: true,
+    // HA 2026.6+: offer the card in the "by entity" tab for MetNet entities.
+    getEntitySuggestion: (hass, entityId) => {
+      const ent = hass.entities?.[entityId];
+      if (ent?.platform !== "metnet" || !ent.device_id) return null;
+      return { config: { type: "custom:metnet-card", device_id: ent.device_id } };
+    },
     documentationURL: "https://github.com/enolikingdev/ha-metnet",
   });
 }
