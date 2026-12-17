@@ -22,7 +22,7 @@ from homeassistant.helpers.selector import (
     TextSelector,
 )
 
-from .api import MetnetClient, MetnetConnectionError, MetnetError, Place
+from .api import ATTRIBUTION_URL, MetnetClient, MetnetConnectionError, MetnetError, Place
 from .const import (
     CONF_PLACE,
     CONF_REGION,
@@ -100,6 +100,7 @@ class MetnetConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Schema({vol.Optional(CONF_QUERY): TextSelector()}), user_input
             ),
             errors=errors,
+            description_placeholders={"source_url": ATTRIBUTION_URL},
         )
 
     async def async_step_pick(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -162,6 +163,7 @@ class MetnetConfigFlow(ConfigFlow, domain=DOMAIN):
                 "distance": fmt(st.distance, "km"),
                 "temperature": fmt(st.temperature, "°C"),
                 "humidity": fmt(st.humidity, "%"),
+                "source_url": ATTRIBUTION_URL,
             },
         )
 

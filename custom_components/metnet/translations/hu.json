@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "MetNet.hu",
-        "description": "Az adatok a MetNet.hu hivatalos API-jából jönnek. Írj be egy magyarországi települést: a hozzá legközelebbi automata állomás mérését kapod. Ha üresen hagyod, a Home Assistant helyét használja.\n\nForrás: [MetNet.hu](https://www.metnet.hu/)",
+        "description": "Az adatok a MetNet.hu hivatalos API-jából jönnek. Írj be egy magyarországi települést: a hozzá legközelebbi automata állomás mérését kapod. Ha üresen hagyod, a Home Assistant helyét használja.\n\nForrás: [MetNet.hu]({source_url})",
         "data": {
           "query": "Település"
         },
@@ -19,7 +19,7 @@
       },
       "confirm": {
         "title": "Legközelebbi állomás",
-        "description": "**{place}**: a legközelebbi állomás **{station}** ({distance}).\nMost: {temperature}, {humidity}.\n\nForrás: [MetNet.hu](https://www.metnet.hu/)"
+        "description": "**{place}**: a legközelebbi állomás **{station}** ({distance}).\nMost: {temperature}, {humidity}.\n\nForrás: [MetNet.hu]({source_url})"
       }
     },
     "error": {

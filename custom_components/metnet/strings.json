@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "MetNet.hu",
-        "description": "Data comes from the official MetNet.hu API. Type a Hungarian settlement; you get the measurements of the automatic station nearest to it. Leave it empty to use your Home Assistant location.\n\nSource: [MetNet.hu](https://www.metnet.hu/)",
+        "description": "Data comes from the official MetNet.hu API. Type a Hungarian settlement; you get the measurements of the automatic station nearest to it. Leave it empty to use your Home Assistant location.\n\nSource: [MetNet.hu]({source_url})",
         "data": {
           "query": "Settlement"
         },
@@ -19,7 +19,7 @@
       },
       "confirm": {
         "title": "Nearest station",
-        "description": "**{place}**: nearest station is **{station}** ({distance} away).\nNow: {temperature}, {humidity}.\n\nSource: [MetNet.hu](https://www.metnet.hu/)"
+        "description": "**{place}**: nearest station is **{station}** ({distance} away).\nNow: {temperature}, {humidity}.\n\nSource: [MetNet.hu]({source_url})"
       }
     },
     "error": {
